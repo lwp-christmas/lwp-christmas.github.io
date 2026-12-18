@@ -1,0 +1,1186 @@
+/* Vault Treasure Hunt — Physical Safe UI */
+
+:root {
+  --bg-deep: #0a0c0f;
+  --bg-spot: #1b2028;
+
+  --steel-hi: #343b45;
+  --steel-mid: #232830;
+  --steel-lo: #161a20;
+  --steel-dark: #0f1217;
+  --seam: #07090c;
+
+  --interior-bg: #13171e;
+  --interior-card: #181d25;
+  --interior-border: rgba(212, 168, 83, 0.24);
+
+  --brass: #d4a853;
+  --brass-bright: #f2cf7e;
+  --brass-dim: #8a6c34;
+
+  --text-primary: #f3efe6;
+  --text-secondary: #a8b0bc;
+  --text-muted: #76808f;
+
+  --led-amber: #f0b24a;
+  --led-red: #e84c52;
+  --led-green: #38c97a;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-door: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Roboto Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background:
+    radial-gradient(ellipse 90% 55% at 50% 0%, var(--bg-spot) 0%, var(--bg-deep) 72%),
+    var(--bg-deep);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Main vault chassis */
+
+.vault-shell {
+  width: 100%;
+  max-width: 400px;
+  position: relative;
+}
+
+.vault-chassis {
+  position: relative;
+  border-radius: 22px;
+  padding: 14px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(160deg, #2d333d 0%, #1d222a 48%, #13171d 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 24px 48px rgba(0, 0, 0, 0.72),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+/* Corner steel rivets */
+
+.rivet {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5e6775 0%, #2a3038 58%, #14181e 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 1px 2px rgba(0, 0, 0, 0.85),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.rivet--tl { top: 8px; left: 8px; }
+.rivet--tr { top: 8px; right: 8px; }
+.rivet--bl { bottom: 8px; left: 8px; }
+.rivet--br { bottom: 8px; right: 8px; }
+
+/* Left-side steel hinges */
+
+.vault-hinges {
+  position: absolute;
+  left: -5px;
+  top: 56px;
+  bottom: 56px;
+  width: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.vault-hinge {
+  width: 9px;
+  height: 44px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1b2027 0%, #4b5360 40%, #2b313a 75%, #12151a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Recessed gasket well containing door + interior */
+
+.vault-well {
+  position: relative;
+  border-radius: 14px;
+  background: var(--seam);
+  padding: 3px;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+  perspective: 1400px;
+}
+
+/* Front safe door */
+
+.vault-door {
+  position: relative;
+  border-radius: 11px;
+  padding: 16px 14px 16px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(175deg, #282e37 0%, #1c2028 55%, #151920 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.vault-door.is-swinging-open {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  right: 3px;
+  z-index: 12;
+  pointer-events: none;
+  animation: doorSwingOpen 720ms var(--ease-door) forwards;
+}
+
+.vault-door.is-closing {
+  animation: doorSettle 280ms var(--ease-out);
+}
+
+@keyframes doorSwingOpen {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateY(-108deg);
+    opacity: 0;
+    box-shadow: 24px 0 48px rgba(0, 0, 0, 0.85);
+  }
+}
+
+@keyframes doorSettle {
+  0% {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Header nameplate & status LED */
+
+.vault-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 0 2px;
+}
+
+.vault-stage-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.85);
+}
+
+.vault-stage-tag svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brass);
+  flex-shrink: 0;
+}
+
+.vault-led-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.vault-led-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.vault-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd88a 0%, var(--led-amber) 55%, #7c5214 100%);
+  box-shadow:
+    0 0 0 2px #101318,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 0 8px rgba(240, 178, 74, 0.55);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-state="checking"] .vault-led {
+  background: radial-gradient(circle at 35% 30%, #fff0bd 0%, var(--led-amber) 55%, #8a5b14 100%);
+  box-shadow:
+    0 0 0 2px #101318,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 0 12px rgba(240, 178, 74, 0.9);
+  animation: ledPulse 700ms ease-in-out infinite;
+}
+
+[data-state="wrong"] .vault-led,
+[data-state="cooldown"] .vault-led,
+.vault-led--red {
+  background: radial-gradient(circle at 35% 30%, #ff9ea2 0%, var(--led-red) 55%, #7a1419 100%);
+  box-shadow:
+    0 0 0 2px #101318,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 0 12px rgba(232, 76, 82, 0.85);
+}
+
+[data-state="unlocked"] .vault-led,
+.vault-led--green {
+  background: radial-gradient(circle at 35% 30%, #a8f5c7 0%, var(--led-green) 55%, #126136 100%);
+  box-shadow:
+    0 0 0 2px #101318,
+    0 0 0 3px rgba(255, 255, 255, 0.08),
+    0 0 12px rgba(56, 201, 122, 0.85);
+}
+
+.vault-led--standby {
+  background: radial-gradient(circle at 35% 30%, #8691a1 0%, #4b5360 60%, #1d2128 100%);
+  box-shadow:
+    0 0 0 2px #101318,
+    0 0 0 3px rgba(255, 255, 255, 0.06);
+}
+
+@keyframes ledPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* Smoked-glass recessed PIN display */
+
+.pin-bezel {
+  position: relative;
+  border-radius: 10px;
+  padding: 10px 10px 13px;
+  margin-bottom: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, transparent 38%),
+    #0a0c10;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.pin-bezel.is-shaking {
+  animation: wrongShake 440ms var(--ease-out);
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-8px); }
+  32% { transform: translateX(7px); }
+  48% { transform: translateX(-5px); }
+  64% { transform: translateX(4px); }
+  80% { transform: translateX(-2px); }
+}
+
+.pin-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 20px;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.pin-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  transition: color 180ms ease;
+}
+
+[data-state="checking"] .pin-status {
+  color: var(--brass-bright);
+}
+
+[data-state="wrong"] .pin-status,
+[data-state="cooldown"] .pin-status {
+  color: #ff8286;
+}
+
+[data-state="unlocked"] .pin-status {
+  color: #6ee7a4;
+}
+
+/* Tumbler spinner during checking */
+
+.pin-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(242, 207, 126, 0.22);
+  border-top-color: var(--brass-bright);
+  display: none;
+  flex-shrink: 0;
+}
+
+[data-state="checking"] .pin-spinner {
+  display: inline-block;
+  animation: spin 620ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.pin-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* PIN digit slots — responsive from 1 digit up to 16+ digits on 360px phones */
+
+.pin-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pin-slots[data-density="standard"] {
+  --slot-w: clamp(34px, 10.5vw, 44px);
+  --slot-h: 46px;
+  --slot-fs: 1.35rem;
+  gap: 7px;
+}
+
+.pin-slots[data-density="compact"] {
+  --slot-w: clamp(29px, 8.6vw, 35px);
+  --slot-h: 42px;
+  --slot-fs: 1.15rem;
+  gap: 5px;
+}
+
+.pin-slots[data-density="multiline"] {
+  --slot-w: clamp(32px, 9.6vw, 39px);
+  --slot-h: 40px;
+  --slot-fs: 1.18rem;
+  gap: 6px;
+  max-width: calc(var(--pin-cols, 6) * var(--slot-w) + (var(--pin-cols, 6) - 1) * 6px + 2px);
+}
+
+.pin-slot {
+  position: relative;
+  width: var(--slot-w, 40px);
+  height: var(--slot-h, 46px);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--slot-fs, 1.3rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brass-bright);
+  background: linear-gradient(180deg, #10141a 0%, #151a22 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.pin-slot::after {
+  content: "";
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.pin-slot.is-active {
+  border-color: rgba(212, 168, 83, 0.65);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(212, 168, 83, 0.25);
+}
+
+.pin-slot.is-active::after {
+  background: var(--brass);
+  animation: caretBlink 1100ms ease-in-out infinite;
+}
+
+@keyframes caretBlink {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.2; }
+}
+
+.pin-slot.is-filled {
+  border-color: rgba(212, 168, 83, 0.32);
+  background: linear-gradient(180deg, #141920 0%, #1a1f28 100%);
+  text-shadow: 0 0 10px rgba(242, 207, 126, 0.32);
+}
+
+.pin-slot.is-filled::after {
+  opacity: 0;
+}
+
+.pin-slot-digit {
+  display: inline-block;
+  line-height: 1;
+}
+
+.pin-slot.is-just-filled .pin-slot-digit {
+  animation: digitPop 130ms var(--ease-out);
+}
+
+@keyframes digitPop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+[data-state="checking"] .pin-slot.is-filled {
+  border-color: rgba(240, 178, 74, 0.5);
+  color: #fde4a4;
+}
+
+[data-state="wrong"] .pin-slot,
+[data-state="cooldown"] .pin-slot {
+  border-color: rgba(232, 76, 82, 0.52);
+  background: linear-gradient(180deg, #1d1013 0%, #191115 100%);
+}
+
+[data-state="wrong"] .pin-slot::after,
+[data-state="cooldown"] .pin-slot::after {
+  background: rgba(232, 76, 82, 0.45);
+}
+
+/* Hairline activity / cooldown bar at bottom of readout */
+
+.pin-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: transparent;
+  overflow: hidden;
+}
+
+.pin-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+[data-state="checking"] .pin-bar-fill {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent 0%, var(--brass-bright) 50%, transparent 100%);
+  animation: checkingSweep 900ms var(--ease-in-out) infinite;
+}
+
+[data-state="cooldown"] .pin-bar-fill {
+  opacity: 1;
+  background: var(--led-red);
+  transform-origin: left center;
+  animation: cooldownDrain 1000ms linear forwards;
+}
+
+@keyframes checkingSweep {
+  0% { transform: translateX(-100%) scaleX(0.55); }
+  100% { transform: translateX(100%) scaleX(0.55); }
+}
+
+@keyframes cooldownDrain {
+  0% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+/* Tactile machined keypad */
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #0e1116;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.82);
+}
+
+.key {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  min-height: 58px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: linear-gradient(180deg, #353c47 0%, #252b34 68%, #1e232b 100%);
+  color: #f0f3f7;
+  font-family: var(--font-mono);
+  font-size: 1.48rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 #0d1015,
+    0 6px 10px rgba(0, 0, 0, 0.52);
+  transition:
+    transform 95ms var(--ease-out),
+    box-shadow 95ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    opacity 160ms ease;
+}
+
+.key--action {
+  background: linear-gradient(180deg, #292f39 0%, #1d222a 70%, #171b22 100%);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.key--action svg {
+  width: 22px;
+  height: 22px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .key:not(:disabled):hover {
+    border-color: rgba(212, 168, 83, 0.38);
+    background: linear-gradient(180deg, #3c4451 0%, #2a313b 68%, #222831 100%);
+  }
+
+  .key--action:not(:disabled):hover {
+    color: var(--text-primary);
+    background: linear-gradient(180deg, #313844 0%, #232832 70%, #1b2028 100%);
+  }
+}
+
+.key:not(:disabled):active,
+.key:not(:disabled).is-pressed {
+  transform: translateY(2px) scale(0.97);
+  border-color: rgba(212, 168, 83, 0.55);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.5),
+    0 1px 0 #0d1015,
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.key:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.key:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+/* Vault interior (revealed once unlocked) */
+
+.vault-interior {
+  position: relative;
+  border-radius: 11px;
+  padding: 18px 16px 16px;
+  background:
+    radial-gradient(ellipse 95% 45% at 50% 0%, rgba(212, 168, 83, 0.1) 0%, transparent 65%),
+    linear-gradient(180deg, #161b23 0%, #10141a 100%);
+  border: 1px solid var(--interior-border);
+  box-shadow:
+    inset 0 2px 14px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(242, 207, 126, 0.14);
+}
+
+.vault-interior:focus {
+  outline: none;
+}
+
+.vault-interior.is-revealing {
+  animation: interiorReveal 380ms var(--ease-out) 120ms both;
+}
+
+@keyframes interiorReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.vault-interior[hidden],
+.vault-door[hidden],
+[hidden] {
+  display: none !important;
+}
+
+.unlocked-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.unlocked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7ee8ad;
+}
+
+/* Clue readability block */
+
+.clue-card {
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: var(--interior-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.clue-text {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.68;
+  color: var(--text-primary);
+  word-wrap: break-word;
+  overflow-wrap: anywhere;
+}
+
+.clue-text strong {
+  color: #fff6df;
+  font-weight: 700;
+}
+
+.clue-text em {
+  color: #e6dac0;
+  font-style: italic;
+}
+
+.clue-media {
+  margin-top: 16px;
+}
+
+.clue-image-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  overflow: hidden;
+  background: #0a0c10;
+  cursor: zoom-in;
+  position: relative;
+  transition: transform 150ms var(--ease-out), border-color 150ms ease;
+}
+
+.clue-image-btn:active {
+  transform: scale(0.985);
+}
+
+.clue-image-btn:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.clue-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  background: #0a0c10;
+}
+
+.clue-image-hint {
+  display: block;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: right;
+  background: rgba(10, 12, 16, 0.9);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Final stage "Hunt complete" celebration plaque */
+
+.celebration-plaque {
+  margin-top: 16px;
+  padding: 18px 16px;
+  border-radius: 10px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 0%, rgba(212, 168, 83, 0.22) 0%, rgba(212, 168, 83, 0.05) 60%, transparent 100%),
+    #181510;
+  border: 1px solid rgba(212, 168, 83, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(242, 207, 126, 0.28),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.celebration-crest {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #f7da8c 0%, #c89438 65%, #7c5718 100%);
+  color: #16120b;
+  box-shadow:
+    0 0 20px rgba(212, 168, 83, 0.35),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55);
+}
+
+.celebration-crest svg {
+  width: 24px;
+  height: 24px;
+}
+
+.celebration-title {
+  margin: 0 0 4px;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+}
+
+.celebration-sub {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: #d7ccb4;
+}
+
+.celebration-replay {
+  appearance: none;
+  border: 1px solid rgba(212, 168, 83, 0.4);
+  background: rgba(212, 168, 83, 0.12);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 120ms var(--ease-out), background-color 140ms ease;
+}
+
+.celebration-replay:active {
+  transform: scale(0.96);
+}
+
+/* Unlocked footer ("lock again" link) */
+
+.vault-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.lock-again-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 140ms ease, transform 120ms var(--ease-out);
+}
+
+.lock-again-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lock-again-btn:hover {
+    color: var(--text-primary);
+  }
+}
+
+.lock-again-btn:active {
+  transform: scale(0.96);
+  color: var(--brass-bright);
+}
+
+.lock-again-btn:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+/* Fullscreen image lightbox */
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: rgba(6, 8, 11, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: calc(100dvh - 88px);
+  border-radius: 8px;
+  object-fit: contain;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.85);
+}
+
+.lightbox-close {
+  margin-top: 14px;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(25, 30, 38, 0.9);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Confetti overlay canvas */
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 50;
+}
+
+/* Sealed faceplate variants (Snark + Neutral landing) */
+
+.vault-plate {
+  position: relative;
+  border-radius: 11px;
+  padding: 22px 18px 24px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(175deg, #272d36 0%, #1b2027 55%, #14181f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.vault-wheel-emblem {
+  width: 82px;
+  height: 82px;
+  margin: 6px auto 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #3a424e 0%, #20252e 65%, #12161c 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.12),
+    0 8px 20px rgba(0, 0, 0, 0.65),
+    0 0 0 6px #101318,
+    0 0 0 7px rgba(255, 255, 255, 0.05);
+  color: var(--brass);
+}
+
+.vault-wheel-emblem--snark {
+  color: #f08a6c;
+  border-color: rgba(232, 76, 82, 0.28);
+}
+
+.vault-wheel-emblem svg {
+  width: 40px;
+  height: 40px;
+}
+
+.plate-title {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.plate-message-box {
+  margin-top: 12px;
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: #0c0f14;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.plate-message {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.62;
+  color: var(--text-primary);
+  word-wrap: break-word;
+}
+
+.plate-sub {
+  margin: 10px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.hazard-strip {
+  height: 6px;
+  margin: 18px 0 2px;
+  border-radius: 3px;
+  opacity: 0.48;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--brass-dim) 0px,
+    var(--brass-dim) 8px,
+    #0e1116 8px,
+    #0e1116 16px
+  );
+}
+
+/* Visually hidden for screen readers */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion: gentler opacity transitions, no transform shaking/3D swings */
+
+@media (prefers-reduced-motion: reduce) {
+  .vault-door.is-swinging-open {
+    animation: fadeOutDoor 200ms ease forwards;
+  }
+
+  .vault-door.is-closing {
+    animation: fadeInDoor 180ms ease;
+  }
+
+  .vault-interior.is-revealing {
+    animation: fadeInDoor 220ms ease both;
+  }
+
+  .pin-bezel.is-shaking {
+    animation: none;
+  }
+
+  .pin-slot.is-just-filled .pin-slot-digit {
+    animation: none;
+  }
+
+  .pin-slot.is-active::after,
+  [data-state="checking"] .vault-led {
+    animation: none;
+  }
+
+  .key:not(:disabled):active,
+  .key:not(:disabled).is-pressed {
+    transform: none;
+  }
+}
+
+@keyframes fadeOutDoor {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fadeInDoor {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Compact short phones (e.g. 360x640 / landscape) */
+
+@media (max-height: 660px) {
+  .vault-chassis {
+    padding: 10px;
+  }
+
+  .vault-door {
+    padding: 12px 12px 12px;
+  }
+
+  .vault-header {
+    margin-bottom: 8px;
+  }
+
+  .pin-bezel {
+    padding: 8px 8px 11px;
+    margin-bottom: 10px;
+  }
+
+  .pin-status-row {
+    margin-bottom: 7px;
+  }
+
+  .keypad {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .key {
+    min-height: 52px;
+    font-size: 1.38rem;
+  }
+}

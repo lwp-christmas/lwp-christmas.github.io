@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c0f">
+  <title>Vault</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161a20'/%3E%3Crect x='9' y='14' width='14' height='11' rx='2' fill='%23d4a853'/%3E%3Cpath d='M12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%23d4a853' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/vault.css">
+  <script>window.VAULT = {"stage":4,"total":12,"pinLength":8,"id":"dV1BlvpHZesnv-1j","salt":"5dmAJjPqNN9x0r9EtVotdA==","iterations":600000,"iv":"63ZRXeWL3UYi82UG","ciphertext":"VDABB/nUPLe8LSL/HBXdtinO//dMP6gRhtUzHCEJBWXGr4hVmg+tFjmRk/fgOwb42QqcmTGtbMYPW0WyTdpUgZWK3aOscltkP99ivFdMVFvPGJu6SaH6ejNxfvM="};</script>
+  <script type="module" src="../../assets/vault-ui.js"></script>
+</head>
+<body>
+  <main id="vault-app" class="vault-shell" data-state="idle">
+    <div class="vault-chassis">
+      <span class="rivet rivet--tl" aria-hidden="true"></span>
+      <span class="rivet rivet--tr" aria-hidden="true"></span>
+      <span class="rivet rivet--bl" aria-hidden="true"></span>
+      <span class="rivet rivet--br" aria-hidden="true"></span>
+
+      <div class="vault-hinges" aria-hidden="true">
+        <span class="vault-hinge"></span>
+        <span class="vault-hinge"></span>
+      </div>
+
+      <div class="vault-well">
+        <section id="vault-door" class="vault-door" aria-label="Locked vault">
+          <header class="vault-header">
+            <span class="vault-stage-tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span data-stage-label>Vault</span>
+            </span>
+            <span class="vault-led-group">
+              <span id="vault-led-label" class="vault-led-label">Locked</span>
+              <span class="vault-led" aria-hidden="true"></span>
+            </span>
+          </header>
+
+          <div id="pin-bezel" class="pin-bezel">
+            <div class="pin-status-row">
+              <span class="pin-status" role="status" aria-live="polite">
+                <span class="pin-spinner" aria-hidden="true"></span>
+                <span id="pin-status-text">Enter PIN</span>
+              </span>
+              <span id="pin-count" class="pin-count" hidden></span>
+            </div>
+
+            <div id="pin-slots" class="pin-slots" aria-label="PIN entry"></div>
+
+            <div class="pin-bar" aria-hidden="true">
+              <div class="pin-bar-fill"></div>
+            </div>
+          </div>
+
+          <div id="vault-keypad" class="keypad" role="group" aria-label="Numeric keypad">
+            <button type="button" class="key" data-key="1">1</button>
+            <button type="button" class="key" data-key="2">2</button>
+            <button type="button" class="key" data-key="3">3</button>
+            <button type="button" class="key" data-key="4">4</button>
+            <button type="button" class="key" data-key="5">5</button>
+            <button type="button" class="key" data-key="6">6</button>
+            <button type="button" class="key" data-key="7">7</button>
+            <button type="button" class="key" data-key="8">8</button>
+            <button type="button" class="key" data-key="9">9</button>
+            <button type="button" class="key key--action" data-key="clear" aria-label="Clear PIN">CLR</button>
+            <button type="button" class="key" data-key="0">0</button>
+            <button type="button" class="key key--action" data-key="backspace" aria-label="Delete last digit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 6H9.5L3 12l6.5 6H21a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/>
+                <line x1="12" y1="9.5" x2="17" y2="14.5"/>
+                <line x1="17" y1="9.5" x2="12" y2="14.5"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <section id="vault-interior" class="vault-interior" tabindex="-1" aria-label="Unlocked clue" hidden>
+          <header class="unlocked-banner">
+            <span class="unlocked-badge">
+              <span class="vault-led vault-led--green" aria-hidden="true"></span>
+              <span>Unlocked</span>
+            </span>
+            <span class="vault-stage-tag" data-stage-label>Vault</span>
+          </header>
+
+          <article class="clue-card">
+            <p id="clue-text" class="clue-text"></p>
+            <div id="clue-media" class="clue-media" hidden>
+              <button type="button" id="clue-image-btn" class="clue-image-btn" aria-label="Enlarge clue image">
+                <img id="clue-image" class="clue-image" alt="Clue image">
+                <span class="clue-image-hint">Tap to zoom</span>
+              </button>
+            </div>
+          </article>
+
+          <section id="celebration-plaque" class="celebration-plaque" aria-label="Hunt complete" hidden>
+            <div class="celebration-crest" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+                <path d="M4 22h16"/>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+              </svg>
+            </div>
+            <h2 class="celebration-title">Hunt complete</h2>
+            <p id="celebration-sub" class="celebration-sub">All 12 vaults unlocked.</p>
+            <button type="button" id="replay-confetti-btn" class="celebration-replay">Celebrate again</button>
+          </section>
+
+          <footer class="vault-footer">
+            <button type="button" id="lock-again-btn" class="lock-again-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Lock again</span>
+            </button>
+          </footer>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="clue-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Clue image preview" hidden>
+    <img id="lightbox-img" class="lightbox-img" alt="Clue image enlarged">
+    <button type="button" id="lightbox-close" class="lightbox-close">Close</button>
+  </div>
+
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true" hidden></canvas>
+</body>
+</html>
