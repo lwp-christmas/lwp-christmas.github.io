@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#122f24">
+  <title>Vault</title>
+  <link rel="icon" href="../../assets/img/fir.svg?v=mxt8igy4">
+  <link rel="stylesheet" href="../../assets/vault.css?v=mxt8igy4">
+  <script>window.DECOY = {"caption":"You found: Baba ji ka thullu.","video":"../../m/eMq4W7A9c7piXAIc.mp4","poster":"../../m/eMq4W7A9c7piXAIc.jpg"};</script>
+<script>(function(){var b="mxt8igy4";fetch('../../version.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||d.v===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===d.v)return;u.searchParams.set('v',d.v);location.replace(u.href)}).catch(function(){})})();</script>
+</head>
+<body>
+  <main class="vault-shell dispatch decoy">
+    <h1 class="letterhead"><span class="wordmark"></span></h1>
+    <button type="button" aria-label="Play reaction clip">
+      <video autoplay muted loop playsinline></video>
+    </button>
+  </main>
+  <script>
+    const video = document.querySelector('video');
+    const button = document.querySelector('button');
+    const play = () => video.play().catch(() => { button.setAttribute('aria-label', 'Play reaction clip'); });
+    button.onclick = () => video.paused ? play() : video.pause();
+    video.onplaying = () => button.setAttribute('aria-label', 'Pause reaction clip');
+    video.onpause = () => button.setAttribute('aria-label', 'Play reaction clip');
+    document.querySelector('.wordmark').textContent = window.DECOY.caption;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.autoplay = false;
+      video.preload = 'none';
+    }
+    video.poster = window.DECOY.poster;
+    video.src = window.DECOY.video;
+    if (video.autoplay) play();
+  </script>
+</body>
+</html>

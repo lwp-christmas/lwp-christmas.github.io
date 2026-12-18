@@ -251,6 +251,39 @@ button:focus-visible {
 .notice { font-size: 1.4rem; }
 #snark-message { white-space: pre-line; }
 
+.decoy .letterhead {
+  font-size: clamp(1.8rem, 8.5vw, 2.25rem);
+  text-wrap: balance;
+}
+
+.decoy .wordmark::before { flex: none; }
+
+.decoy button {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.decoy button[aria-label^="Play"]::after {
+  content: "▶";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #122f24e6;
+  color: var(--ivory);
+  font: 24px/52px sans-serif;
+  pointer-events: none;
+}
+
+.decoy video {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+}
+
 #clue-image-btn {
   width: 100%;
   text-align: right;
