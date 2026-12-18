@@ -217,15 +217,19 @@ function initVault() {
   }
 
   const stageNum = Number.isFinite(vault.stage) ? vault.stage : 1;
-  const totalNum = Number.isFinite(vault.total) ? vault.total : 12;
+  const totalNum = Number.isFinite(vault.total) && vault.total > 0 ? vault.total : null;
   const pinLength = Math.max(1, Math.floor(vault.pinLength));
   const vaultId = String(vault.id || `stage-${stageNum}`);
 
-  const stageText = `Stage ${stageNum} of ${totalNum}`;
+  const stageText = totalNum ? `Stage ${stageNum} of ${totalNum}` : `Stage ${stageNum}`;
   stageLabels.forEach((el) => {
-    const total = document.createElement('small');
-    total.textContent = ` / ${totalNum}`;
-    el.replaceChildren(String(stageNum).padStart(2, '0'), total);
+    if (totalNum) {
+      const total = document.createElement('small');
+      total.textContent = ` / ${totalNum}`;
+      el.replaceChildren(String(stageNum).padStart(2, '0'), total);
+    } else {
+      el.replaceChildren(String(stageNum).padStart(2, '0'));
+    }
   });
   document.title = `Vault · ${stageText}`;
 
