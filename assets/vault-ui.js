@@ -1,8 +1,6 @@
 import { unlock } from './crypto.js';
 
 const COOLDOWN_MS = 1000;
-const DOOR_SWING_MS = 740;
-const REDUCED_SWING_MS = 220;
 
 const reducedMotionQuery = window.matchMedia
   ? window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -93,7 +91,7 @@ function createConfettiController(canvas) {
     }
   }
 
-  function launch() {
+  function launch(stamp) {
     if (!canvas || prefersReducedMotion()) return;
     stop();
 
@@ -108,25 +106,24 @@ function createConfettiController(canvas) {
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const palette = ['#f2cf7e', '#d4a853', '#fff4d4', '#38c97a', '#cbd3df', '#e59a4a'];
-    const origins = [
-      { x: width * 0.2, y: height * 0.28, angleMin: -1.15, angleMax: -0.35 },
-      { x: width * 0.8, y: height * 0.28, angleMin: -2.79, angleMax: -1.99 },
-      { x: width * 0.5, y: height * 0.18, angleMin: -2.4, angleMax: -0.74 },
-    ];
+    const palette = ['#b22020', '#205237', '#e9b74e', '#fff1d1'];
+    const star = new Path2D('M0 -9L2 -2L8 0L2 2L0 9L-2 2L-8 0L-2 -2Z');
+    const bounds = stamp.getBoundingClientRect();
+    const y = Math.min(height * 0.85, bounds.top + bounds.height / 2);
 
     particles = [];
-    for (let i = 0; i < 110; i++) {
-      const origin = origins[i % origins.length];
-      const angle = origin.angleMin + Math.random() * (origin.angleMax - origin.angleMin);
-      const speed = 4.5 + Math.random() * 7.5;
+    for (let i = 0; i < 58; i++) {
+      const side = i % 2 ? 1 : -1;
+      const x = bounds.left + bounds.width * (0.5 + side * 0.35);
+      const angle = -1.5 + Math.random() * 1.2;
+      const speed = 2.5 + Math.random() * 2.5;
       particles.push({
-        x: origin.x + (Math.random() - 0.5) * 24,
-        y: origin.y + (Math.random() - 0.5) * 18,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 1.5,
-        w: 6 + Math.random() * 5,
-        h: 3.5 + Math.random() * 4,
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: side * Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.6,
+        w: 5 + Math.random() * 3,
+        h: 12 + Math.random() * 15,
         color: palette[i % palette.length],
         rot: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 0.22,
@@ -165,7 +162,8 @@ function createConfettiController(canvas) {
         ctx.rotate(p.rot);
         ctx.scale(1, Math.cos(p.tilt));
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        if (i % 3 === 0) ctx.fill(star);
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
         ctx.restore();
       }
 
@@ -193,7 +191,6 @@ function initVault() {
   const slotsEl = document.getElementById('pin-slots');
   const statusTextEl = document.getElementById('pin-status-text');
   const countEl = document.getElementById('pin-count');
-  const ledLabelEl = document.getElementById('vault-led-label');
   const keypadEl = document.getElementById('vault-keypad');
   const stageLabels = document.querySelectorAll('[data-stage-label]');
   const clueTextEl = document.getElementById('clue-text');
@@ -201,7 +198,6 @@ function initVault() {
   const clueImageBtn = document.getElementById('clue-image-btn');
   const clueImageEl = document.getElementById('clue-image');
   const celebrationEl = document.getElementById('celebration-plaque');
-  const celebrationSubEl = document.getElementById('celebration-sub');
   const replayConfettiBtn = document.getElementById('replay-confetti-btn');
   const lockAgainBtn = document.getElementById('lock-again-btn');
   const lightboxEl = document.getElementById('clue-lightbox');
@@ -227,24 +223,15 @@ function initVault() {
 
   const stageText = `Stage ${stageNum} of ${totalNum}`;
   stageLabels.forEach((el) => {
-    el.textContent = stageText;
+    const total = document.createElement('small');
+    total.textContent = ` / ${totalNum}`;
+    el.replaceChildren(String(stageNum).padStart(2, '0'), total);
   });
   document.title = `Vault · ${stageText}`;
-  if (celebrationSubEl) {
-    celebrationSubEl.textContent = `All ${totalNum} vaults unlocked.`;
-  }
 
-  // Configure slot density so 1 to 16+ digits sit cleanly on 360px phones.
-  let density = 'standard';
-  if (pinLength >= 9) {
-    density = 'multiline';
-    const rows = Math.ceil(pinLength / 6);
-    const cols = Math.ceil(pinLength / rows);
-    slotsEl.style.setProperty('--pin-cols', String(cols));
-  } else if (pinLength >= 7) {
-    density = 'compact';
-  }
-  slotsEl.dataset.density = density;
+  const rows = Math.ceil(pinLength / 8);
+  slotsEl.style.setProperty('--cols', Math.ceil(pinLength / rows));
+  slotsEl.setAttribute('aria-label', `${pinLength}-digit PIN`);
 
   const slotNodes = [];
   slotsEl.textContent = '';
@@ -265,7 +252,6 @@ function initVault() {
   let state = 'idle'; // 'idle' | 'checking' | 'cooldown' | 'unlocked'
   let pin = '';
   let cooldownTimer = null;
-  let doorTimer = null;
   let attemptToken = 0;
 
   function setKeypadDisabled(disabled) {
@@ -274,11 +260,10 @@ function initVault() {
     });
   }
 
-  function setStatus(nextState, message, ledText) {
+  function setStatus(nextState, message) {
     state = nextState;
     root.dataset.state = nextState;
     if (statusTextEl) statusTextEl.textContent = message;
-    if (ledLabelEl && ledText !== undefined) ledLabelEl.textContent = ledText;
     setKeypadDisabled(nextState !== 'idle');
   }
 
@@ -320,23 +305,20 @@ function initVault() {
   function openLightbox() {
     if (!lightboxEl || !lightboxImgEl || !clueImageEl || !clueImageEl.src) return;
     lightboxImgEl.src = clueImageEl.src;
+    root.inert = true;
     lightboxEl.hidden = false;
     if (lightboxCloseBtn) lightboxCloseBtn.focus();
   }
 
   function closeLightbox() {
     if (!lightboxEl || lightboxEl.hidden) return;
+    root.inert = false;
     lightboxEl.hidden = true;
     if (lightboxImgEl) lightboxImgEl.removeAttribute('src');
     if (clueImageBtn) clueImageBtn.focus();
   }
 
-  function revealUnlocked(payload, { skipDoorSwing = false } = {}) {
-    if (doorTimer !== null) {
-      clearTimeout(doorTimer);
-      doorTimer = null;
-    }
-
+  function revealUnlocked(payload) {
     clueTextEl.innerHTML = renderClueMarkdown(payload.clue || '');
 
     if (isSafeImageSrc(payload.image)) {
@@ -349,51 +331,36 @@ function initVault() {
 
     const isFinal = Boolean(payload.final);
     celebrationEl.hidden = !isFinal;
+    replayConfettiBtn.disabled = prefersReducedMotion();
 
-    setStatus('unlocked', 'Unlocked', 'Open');
-
-    if (skipDoorSwing) {
-      doorEl.hidden = true;
-      doorEl.classList.remove('is-swinging-open', 'is-closing');
-      doorEl.style.height = '';
-      interiorEl.hidden = false;
-      interiorEl.classList.remove('is-revealing');
-    } else {
-      const doorHeight = doorEl.getBoundingClientRect().height;
-      interiorEl.hidden = false;
-      interiorEl.classList.remove('is-revealing');
-      void interiorEl.offsetWidth;
-      interiorEl.classList.add('is-revealing');
-
-      doorEl.style.height = `${doorHeight}px`;
-      doorEl.classList.remove('is-closing', 'is-swinging-open');
-      void doorEl.offsetWidth;
-      doorEl.classList.add('is-swinging-open');
-
-      const swingDuration = prefersReducedMotion() ? REDUCED_SWING_MS : DOOR_SWING_MS;
-      doorTimer = setTimeout(() => {
-        doorTimer = null;
-        doorEl.hidden = true;
-        doorEl.classList.remove('is-swinging-open');
-        doorEl.style.height = '';
-        interiorEl.classList.remove('is-revealing');
-      }, swingDuration);
-    }
-
-    if (isFinal) {
-      const delay = skipDoorSwing ? 80 : (prefersReducedMotion() ? 0 : 280);
-      setTimeout(() => {
-        if (state === 'unlocked') confetti.launch();
-      }, delay);
-    }
-
+    setStatus('unlocked', 'Open');
+    const bounds = doorEl.getBoundingClientRect();
+    interiorEl.hidden = false;
     interiorEl.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+
+    if (prefersReducedMotion()) {
+      doorEl.hidden = true;
+      return;
+    }
+
+    doorEl.style.top = `${bounds.top}px`;
+    doorEl.style.left = `${bounds.left}px`;
+    doorEl.style.width = `${bounds.width}px`;
+    doorEl.classList.add('is-swinging-open');
+    if (!doorEl.getAnimations().length) doorEl.hidden = true;
   }
+
+  doorEl.addEventListener('animationend', (event) => {
+    if (event.animationName !== 'swingOpen') return;
+    doorEl.hidden = true;
+    if (state === 'unlocked' && !celebrationEl.hidden) confetti.launch(replayConfettiBtn);
+  });
 
   function startWrongCooldown() {
     vibrate([28, 45, 28]);
     pin = '';
-    setStatus('cooldown', 'Wrong PIN — wait…', 'Denied');
+    setStatus('cooldown', 'Wrong PIN. Try again.');
     renderSlots();
     triggerBezelShake();
 
@@ -401,7 +368,7 @@ function initVault() {
     cooldownTimer = setTimeout(() => {
       cooldownTimer = null;
       if (state === 'cooldown') {
-        setStatus('idle', 'Enter PIN', 'Locked');
+        setStatus('idle', 'Enter your PIN');
         renderSlots();
       }
     }, COOLDOWN_MS);
@@ -409,7 +376,7 @@ function initVault() {
 
   async function submitPin(candidate, { isAutoRestore = false } = {}) {
     const token = ++attemptToken;
-    setStatus('checking', isAutoRestore ? 'Restoring vault…' : 'Checking…', 'Busy');
+    setStatus('checking', isAutoRestore ? 'Reopening…' : 'Checking…');
     renderSlots();
 
     let payload = null;
@@ -431,7 +398,7 @@ function initVault() {
     if (isAutoRestore) {
       clearSavedPin(vaultId);
       pin = '';
-      setStatus('idle', 'Enter PIN', 'Locked');
+      setStatus('idle', 'Enter your PIN');
       renderSlots();
       return;
     }
@@ -471,10 +438,6 @@ function initVault() {
       clearTimeout(cooldownTimer);
       cooldownTimer = null;
     }
-    if (doorTimer !== null) {
-      clearTimeout(doorTimer);
-      doorTimer = null;
-    }
 
     clearSavedPin(vaultId);
     confetti.stop();
@@ -487,15 +450,12 @@ function initVault() {
 
     pin = '';
     interiorEl.hidden = true;
-    interiorEl.classList.remove('is-revealing');
 
+    doorEl.classList.remove('is-swinging-open');
+    doorEl.removeAttribute('style');
     doorEl.hidden = false;
-    doorEl.style.height = '';
-    doorEl.classList.remove('is-swinging-open', 'is-closing');
-    void doorEl.offsetWidth;
-    doorEl.classList.add('is-closing');
 
-    setStatus('idle', 'Enter PIN', 'Locked');
+    setStatus('idle', 'Enter your PIN');
     renderSlots();
   }
 
@@ -561,7 +521,7 @@ function initVault() {
   if (replayConfettiBtn) {
     replayConfettiBtn.addEventListener('click', () => {
       vibrate(14);
-      confetti.launch();
+      confetti.launch(replayConfettiBtn);
     });
   }
   if (lockAgainBtn) {
@@ -572,7 +532,7 @@ function initVault() {
   }
 
   // Initial render + check for saved PIN to auto-unlock on revisit.
-  setStatus('idle', 'Enter PIN', 'Locked');
+  setStatus('idle', 'Enter your PIN');
   renderSlots();
 
   const savedPin = readSavedPin(vaultId);

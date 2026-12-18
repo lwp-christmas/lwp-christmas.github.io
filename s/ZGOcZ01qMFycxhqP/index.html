@@ -3,76 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0c0f">
-  <title>Nice Try</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161a20'/%3E%3Crect x='9' y='14' width='14' height='11' rx='2' fill='%23e84c52'/%3E%3Cpath d='M12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%23e84c52' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#122f24">
+  <title>Try again</title>
+  <link rel="icon" href="../../assets/img/fir.svg">
   <link rel="stylesheet" href="../../assets/vault.css">
   <script>window.SNARK = {"message":"Wow, you scanned the big obvious one. Bold. Try thinking smaller."};</script>
 </head>
 <body>
-  <main class="vault-shell">
-    <div class="vault-chassis">
-      <span class="rivet rivet--tl" aria-hidden="true"></span>
-      <span class="rivet rivet--tr" aria-hidden="true"></span>
-      <span class="rivet rivet--bl" aria-hidden="true"></span>
-      <span class="rivet rivet--br" aria-hidden="true"></span>
-
-      <div class="vault-hinges" aria-hidden="true">
-        <span class="vault-hinge"></span>
-        <span class="vault-hinge"></span>
-      </div>
-
-      <div class="vault-well">
-        <section class="vault-plate" aria-label="Decoy vault">
-          <header class="vault-header">
-            <span class="vault-stage-tag">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="4" y="11" width="16" height="10" rx="2"/>
-                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-              </svg>
-              <span>Decoy Vault</span>
-            </span>
-            <span class="vault-led-group">
-              <span class="vault-led-label">Welded shut</span>
-              <span class="vault-led vault-led--red" aria-hidden="true"></span>
-            </span>
-          </header>
-
-          <div class="vault-wheel-emblem vault-wheel-emblem--snark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9"/>
-              <path d="M8 10h2"/>
-              <path d="M14.5 9.5c.8-.7 1.8-.7 2.5 0"/>
-              <path d="M8.5 15.2c1.2 1.2 4.8 1.5 7-0.4"/>
-            </svg>
-          </div>
-
-          <h1 class="plate-title">Wrong QR, Bold Choice</h1>
-
-          <div class="plate-message-box">
-            <p id="snark-message" class="plate-message"></p>
-          </div>
-
-          <div class="hazard-strip" aria-hidden="true"></div>
-        </section>
-      </div>
-    </div>
+  <main class="vault-shell dispatch notice">
+    <h1 class="letterhead"><span class="wordmark">Try again</span></h1>
+    <p id="snark-message"></p>
   </main>
-
   <script>
-    (function () {
-      var el = document.getElementById('snark-message');
-      if (!el) return;
-      var msg = (window.SNARK && typeof window.SNARK.message === 'string')
-        ? window.SNARK.message
-        : 'Not this one. Look a little closer.';
-      var lines = msg.replace(/\r\n?/g, '\n').split('\n');
-      el.textContent = '';
-      lines.forEach(function (line, idx) {
-        if (idx > 0) el.appendChild(document.createElement('br'));
-        el.appendChild(document.createTextNode(line));
-      });
-    })();
+    const message = window.SNARK?.message;
+    document.getElementById('snark-message').textContent =
+      typeof message === 'string' ? message : 'Look a little closer.';
   </script>
 </body>
 </html>

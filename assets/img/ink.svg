@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="90">
+  <filter id="ink">
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/>
+    <feComponentTransfer>
+      <feFuncA type="linear" slope="3" intercept="-.32"/>
+    </feComponentTransfer>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#ink)"/>
+</svg>
