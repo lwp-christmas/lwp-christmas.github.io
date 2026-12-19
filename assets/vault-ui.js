@@ -74,6 +74,31 @@ function isSafeImageSrc(src) {
   return typeof src === 'string' && /^data:image\/[a-z0-9.+-]+;base64,/i.test(src.trim());
 }
 
+function createClipButton(meme) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'clip-button';
+  button.setAttribute('aria-label', 'Play reaction clip');
+
+  const video = document.createElement('video');
+  video.autoplay = !prefersReducedMotion();
+  video.defaultMuted = true;
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  if (!video.autoplay) video.preload = 'none';
+  video.poster = meme.poster;
+  video.src = meme.video;
+  video.onplaying = () => button.setAttribute('aria-label', 'Pause reaction clip');
+  video.onpause = () => button.setAttribute('aria-label', 'Play reaction clip');
+  button.onclick = () => {
+    if (video.paused) video.play().catch(() => button.setAttribute('aria-label', 'Play reaction clip'));
+    else video.pause();
+  };
+  button.appendChild(video);
+  return button;
+}
+
 function createConfettiController(canvas) {
   let rafId = null;
   let particles = [];
@@ -216,9 +241,8 @@ function initVault() {
     return;
   }
 
-  const stageNum = Number.isFinite(vault.stage) ? vault.stage : 1;
   const pinLength = Math.max(1, Math.floor(vault.pinLength));
-  const vaultId = String(vault.id || `stage-${stageNum}`);
+  const vaultId = vault.id;
 
   stageLabels.forEach((el) => el.remove());
   document.title = 'Vault';
@@ -315,12 +339,13 @@ function initVault() {
   function revealUnlocked(payload) {
     clueTextEl.innerHTML = renderClueMarkdown(payload.clue || '');
 
-    if (isSafeImageSrc(payload.image)) {
+    const hasImage = isSafeImageSrc(payload.image);
+    clueMediaEl.hidden = !payload.meme && !hasImage;
+    clueImageBtn.hidden = !hasImage;
+    if (payload.meme) {
+      clueMediaEl.appendChild(createClipButton(payload.meme));
+    } else if (hasImage) {
       clueImageEl.src = payload.image;
-      clueMediaEl.hidden = false;
-    } else {
-      clueImageEl.removeAttribute('src');
-      clueMediaEl.hidden = true;
     }
 
     const isFinal = Boolean(payload.final);
@@ -439,6 +464,7 @@ function initVault() {
 
     clueTextEl.textContent = '';
     clueImageEl.removeAttribute('src');
+    clueMediaEl.querySelector('.clip-button')?.remove();
     clueMediaEl.hidden = true;
     celebrationEl.hidden = true;
 

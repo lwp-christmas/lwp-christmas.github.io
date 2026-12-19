@@ -251,20 +251,14 @@ button:focus-visible {
 .notice { font-size: 1.4rem; }
 #snark-message { white-space: pre-line; }
 
-.decoy .letterhead {
-  font-size: clamp(1.8rem, 8.5vw, 2.25rem);
-  text-wrap: balance;
-}
-
-.decoy .wordmark::before { flex: none; }
-
-.decoy button {
+.clip-button {
   display: block;
   position: relative;
   width: 100%;
+  margin-top: 20px;
 }
 
-.decoy button[aria-label^="Play"]::after {
+.clip-button[aria-label^="Play"]::after {
   content: "▶";
   position: absolute;
   inset: 0;
@@ -278,7 +272,7 @@ button:focus-visible {
   pointer-events: none;
 }
 
-.decoy video {
+.clip-button video {
   display: block;
   width: 100%;
   border-radius: 12px;
